@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply text-brand-navy;
+  }
+}
+
+@layer components {
+  .table-cell-highlight {
+    @apply bg-brand-accent/10 font-bold text-brand-navy;
+  }
+}
