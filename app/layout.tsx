@@ -17,8 +17,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${lato.variable} scroll-smooth`}>
-      <body className="font-sans antialiased">{children}</body>
+    <html lang="en" className={`${lato.variable} scroll-smooth`} suppressHydrationWarning>
+      <head>
+        {/* Prevent flash of unstyled dark/light mode on load */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem('egot2-theme');var d=window.matchMedia('(prefers-color-scheme:dark)').matches;if(s==='dark'||(s===null&&d)){document.documentElement.classList.add('dark')}}catch(e){}})()`,
+          }}
+        />
+      </head>
+      <body className="font-sans antialiased bg-white dark:bg-slate-900">{children}</body>
     </html>
   );
 }

@@ -6,13 +6,24 @@
   html {
     scroll-behavior: smooth;
   }
+
   body {
-    @apply text-brand-navy;
+    @apply text-brand-navy bg-white;
+  }
+
+  .dark body {
+    @apply bg-slate-900 text-slate-100;
   }
 }
 
 @layer components {
-  .table-cell-highlight {
-    @apply bg-brand-accent/10 font-bold text-brand-navy;
+  .table-stripe-even {
+    @apply bg-white dark:bg-slate-800;
+  }
+  .table-stripe-odd {
+    @apply bg-[#eef6f9] dark:bg-slate-700/60;
+  }
+  .table-highlight {
+    @apply bg-brand-accent/10 dark:bg-brand-accent/20 font-bold;
   }
 }

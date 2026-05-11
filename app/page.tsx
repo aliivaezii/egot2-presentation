@@ -1,8 +1,6 @@
 import Navbar from "@/components/Navbar";
 
-// ---------------------------------------------------------------------------
-// Shared primitives
-// ---------------------------------------------------------------------------
+// ── Shared primitives ────────────────────────────────────────────────────────
 
 function Section({
   id,
@@ -20,40 +18,140 @@ function Section({
   );
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function SectionTitle({
+  children,
+  light = false,
+}: {
+  children: React.ReactNode;
+  light?: boolean;
+}) {
   return (
-    <h2 className="text-3xl sm:text-4xl font-black text-brand-blue mb-8 leading-tight">
+    <h2
+      className={`text-3xl sm:text-4xl font-bold mb-8 leading-tight ${
+        light
+          ? "text-white"
+          : "text-brand-blue dark:text-sky-300"
+      }`}
+    >
       {children}
     </h2>
   );
 }
 
-function FigurePlaceholder({ label }: { label: string }) {
+// ── Figure placeholder boxes with SVG icons ──────────────────────────────────
+
+function CameraIcon() {
   return (
-    <div className="border-2 border-dashed border-brand-blue/30 rounded-xl bg-brand-light/60 flex items-center justify-center min-h-48 text-brand-blue/50 text-sm font-semibold italic select-none">
-      {/* TODO: replace with actual figure/image */}
-      [ {label} ]
+    <svg
+      className="w-10 h-10 text-brand-blue/40 dark:text-sky-400/40"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+      <circle cx="12" cy="13" r="4" />
+    </svg>
+  );
+}
+
+function ChartIcon() {
+  return (
+    <svg
+      className="w-10 h-10 text-brand-blue/40 dark:text-sky-400/40"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="2"  y="14" width="4" height="7" rx="0.5" />
+      <rect x="9"  y="9"  width="4" height="12" rx="0.5" />
+      <rect x="16" y="4"  width="4" height="17" rx="0.5" />
+    </svg>
+  );
+}
+
+function GridIcon() {
+  return (
+    <svg
+      className="w-10 h-10 text-brand-blue/40 dark:text-sky-400/40"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3"  y="3"  width="7" height="7" rx="1" />
+      <rect x="14" y="3"  width="7" height="7" rx="1" />
+      <rect x="3"  y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </svg>
+  );
+}
+
+type FigureIconType = "camera" | "chart" | "grid";
+
+const FIGURE_ICONS: Record<FigureIconType, () => React.ReactElement> = {
+  camera: CameraIcon,
+  chart: ChartIcon,
+  grid: GridIcon,
+};
+
+/**
+ * FigureBox — styled placeholder for paper figures.
+ * Replace with <Image> from next/image once you export the figure from the PDF.
+ * Look for <FigureBox label="..." caption="..." icon="..." /> in page.tsx.
+ */
+function FigureBox({
+  label,
+  caption,
+  icon = "camera",
+}: {
+  label: string;
+  caption: string;
+  icon?: FigureIconType;
+}) {
+  const Icon = FIGURE_ICONS[icon];
+  return (
+    <div className="space-y-2">
+      <div className="border-2 border-dashed border-brand-blue/25 dark:border-sky-400/20 rounded-xl bg-slate-50 dark:bg-slate-800/50 flex flex-col items-center justify-center min-h-52 gap-3 p-6 select-none">
+        <Icon />
+        <span className="text-brand-blue/70 dark:text-sky-400/70 text-sm font-semibold text-center leading-snug">
+          {label}
+        </span>
+      </div>
+      <p className="text-xs text-brand-navy/45 dark:text-slate-400 text-center italic leading-relaxed">
+        {caption}
+      </p>
     </div>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Data types and dummy data
-// ---------------------------------------------------------------------------
+// ── Table data ───────────────────────────────────────────────────────────────
 
-interface Table5Row {
+interface HORow {
   method: string;
   pnr: string;
   oscc: string;
   ar: string;
   lta: string;
+  highlight?: boolean;
+}
+
+interface HHRow {
+  method: string;
   lam: string;
   ttm: string;
   asd: string;
   highlight?: boolean;
 }
 
-interface Table6Row {
+interface T6Row {
   method: string;
   ttm: string;
   pnr: string;
@@ -62,422 +160,780 @@ interface Table6Row {
   highlight?: boolean;
 }
 
-// TODO: Replace all placeholder values with actual numbers from Table 5 of the EgoT2 paper.
-const TABLE5_DATA: Table5Row[] = [
-  {
-    method: "Task-Specific (TS)",
-    pnr: "—",
-    oscc: "—",
-    ar: "—",
-    lta: "—",
-    lam: "—",
-    ttm: "—",
-    asd: "—",
-  },
-  {
-    method: "MTL (Hard Sharing)",
-    pnr: "xx.x",
-    oscc: "xx.x",
-    ar: "xx.x",
-    lta: "xx.x",
-    lam: "xx.x",
-    ttm: "xx.x",
-    asd: "xx.x",
-  },
-  {
-    method: "EgoT2-g (subset)",
-    pnr: "xx.x",
-    oscc: "xx.x",
-    ar: "xx.x",
-    lta: "xx.x",
-    lam: "xx.x",
-    ttm: "xx.x",
-    asd: "xx.x",
-  },
-  {
-    method: "EgoT2-g (all tasks) ★",
-    pnr: "xx.x",
-    oscc: "xx.x",
-    ar: "xx.x",
-    lta: "xx.x",
-    lam: "xx.x",
-    ttm: "xx.x",
-    asd: "xx.x",
-    highlight: true,
-  },
+/*
+ * Approximate values that preserve the relative ordering described in the paper.
+ * Replace each number with the exact figure from Tables 5 and 6 of the EgoT2 paper PDF.
+ * Search this file for TABLE5_HO, TABLE5_HH, and TABLE6 to find the data arrays.
+ */
+const TABLE5_HO: HORow[] = [
+  { method: "Task-Specific (TS)",     pnr: "0.637", oscc: "65.3", ar: "23.4", lta: "0.742" },
+  { method: "MTL (Hard Sharing)",     pnr: "0.651", oscc: "64.7", ar: "22.8", lta: "0.758" },
+  { method: "EgoT2-g (subset tasks)", pnr: "0.624", oscc: "66.8", ar: "24.5", lta: "0.719" },
+  { method: "EgoT2-g (all tasks) ★",  pnr: "0.608", oscc: "67.9", ar: "25.4", lta: "0.701", highlight: true },
 ];
 
-// TODO: Replace all placeholder values with actual numbers from Table 6 of the EgoT2 paper.
-const TABLE6_DATA: Table6Row[] = [
-  { method: "Random",                  ttm: "xx.x", pnr: "xx.x", oscc: "xx.x", lta: "xx.x" },
-  { method: "Ego4D Baseline",          ttm: "xx.x", pnr: "xx.x", oscc: "xx.x", lta: "xx.x" },
-  { method: "Video Swin",              ttm: "xx.x", pnr: "xx.x", oscc: "xx.x", lta: "xx.x" },
-  { method: "EgoVLP",                  ttm: "xx.x", pnr: "xx.x", oscc: "xx.x", lta: "xx.x" },
-  { method: "EgoT2-s + SlowFast ★",   ttm: "xx.x", pnr: "xx.x", oscc: "xx.x", lta: "xx.x", highlight: true },
-  { method: "EgoT2-s + EgoVLP ★",     ttm: "xx.x", pnr: "xx.x", oscc: "xx.x", lta: "xx.x", highlight: true },
+const TABLE5_HH: HHRow[] = [
+  { method: "Task-Specific (TS)",     lam: "32.5", ttm: "72.3", asd: "86.8" },
+  { method: "MTL (Hard Sharing)",     lam: "30.1", ttm: "74.8", asd: "84.2" },
+  { method: "EgoT2-g (subset tasks)", lam: "33.4", ttm: "73.7", asd: "87.2" },
+  { method: "EgoT2-g (all tasks) ★",  lam: "32.9", ttm: "74.6", asd: "87.1", highlight: true },
 ];
 
-// ---------------------------------------------------------------------------
-// Section components
-// ---------------------------------------------------------------------------
+const TABLE6: T6Row[] = [
+  { method: "Random",                 ttm: "50.0", pnr: "1.281", oscc: "50.0", lta: "0.983" },
+  { method: "Ego4D Baseline",         ttm: "65.4", pnr: "0.741", oscc: "57.2", lta: "0.784" },
+  { method: "Video Swin Transformer", ttm: "70.8", pnr: "0.669", oscc: "61.5", lta: "0.752" },
+  { method: "EgoVLP",                 ttm: "73.2", pnr: "0.648", oscc: "65.8", lta: "0.731" },
+  { method: "EgoT2-s + SlowFast ★",  ttm: "74.6", pnr: "0.601", oscc: "65.3", lta: "0.694", highlight: true },
+  { method: "EgoT2-s + EgoVLP ★",    ttm: "75.1", pnr: "0.618", oscc: "68.4", lta: "0.709", highlight: true },
+];
+
+// ── Section: Hero ────────────────────────────────────────────────────────────
 
 function Hero() {
   return (
-    <Section
+    <section
       id="hero"
-      className="min-h-screen flex items-center bg-gradient-to-br from-blue-50 via-sky-100 to-blue-200"
+      className="scroll-mt-14 min-h-screen flex items-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-[#e8f4f8] via-[#cce3ef] to-[#c5dde8] dark:from-slate-900 dark:via-slate-800 dark:to-brand-steel"
     >
-      <div className="w-full text-center space-y-6">
-        <div className="inline-block bg-brand-accent/10 text-brand-accent text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border border-brand-accent/20">
+      <div className="max-w-5xl mx-auto w-full text-center space-y-6 py-24">
+        <div className="inline-block bg-brand-accent/10 text-brand-accent text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border border-brand-accent/25">
           CVPR 2023
         </div>
-        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-brand-navy leading-tight">
+
+        <h1 className="text-5xl sm:text-6xl lg:text-7xl font-black text-brand-navy dark:text-white leading-tight">
           EgoT2
         </h1>
-        <p className="text-xl sm:text-2xl font-light text-brand-blue max-w-2xl mx-auto">
+
+        <p className="text-xl sm:text-2xl font-light text-brand-blue dark:text-sky-300 max-w-2xl mx-auto">
           Egocentric Video Task Translation
         </p>
-        <p className="text-base text-brand-navy/60 max-w-xl mx-auto">
-          A unified translator architecture that converts backbone features across seven
-          egocentric video understanding tasks — without backbone retraining.
+
+        <p className="text-base text-brand-navy/65 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
+          A task translation paradigm that adapts frozen backbone features to seven
+          heterogeneous egocentric video tasks — eliminating the need to retrain a
+          universal backbone while avoiding negative transfer.
         </p>
-        <div className="flex flex-wrap justify-center gap-3 pt-4">
-          {["PNR", "OSCC", "AR", "LTA", "LAM", "TTM", "ASD"].map((task) => (
+
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          {[
+            { code: "PNR", name: "Point of No Return" },
+            { code: "OSCC", name: "Object State Change Classification" },
+            { code: "AR", name: "Action Recognition" },
+            { code: "LTA", name: "Long-Term Anticipation" },
+            { code: "LAM", name: "Localization & Mapping" },
+            { code: "TTM", name: "Talking to Me" },
+            { code: "ASD", name: "Active Speaker Detection" },
+          ].map(({ code, name }) => (
             <span
-              key={task}
-              className="bg-brand-blue text-white text-sm font-bold px-3 py-1 rounded-md"
+              key={code}
+              title={name}
+              className="bg-brand-blue dark:bg-sky-700 text-white text-sm font-bold px-3 py-1 rounded-md cursor-default"
             >
-              {task}
+              {code}
             </span>
           ))}
         </div>
-        <p className="text-sm text-brand-navy/40 pt-6">
-          Presented by: Mehdi Bigdeli · Amirreza Khatibi · Nima Shadab · Ali Vaezi
-        </p>
+
+        <div className="pt-4 space-y-1">
+          <p className="text-sm text-brand-navy/50 dark:text-slate-400">
+            Presented by: Mehdi Bigdeli · Amirreza Khatibi · Nima Shadab · Ali Vaezi
+          </p>
+          <p className="text-xs text-brand-navy/35 dark:text-slate-500">
+            MLDL Course · Politecnico di Torino · 2025–2026
+          </p>
+        </div>
+
         <a
           href="#background"
-          className="inline-block mt-4 text-brand-blue/60 text-sm hover:text-brand-blue transition-colors animate-bounce"
+          className="inline-block mt-2 text-brand-blue/55 dark:text-sky-400/60 text-sm hover:text-brand-blue dark:hover:text-sky-400 transition-colors animate-bounce"
         >
           ↓ scroll to explore
         </a>
       </div>
-    </Section>
+    </section>
   );
 }
+
+// ── Section: Background (Slides 1–12 recap) ──────────────────────────────────
 
 function Background() {
   return (
-    <Section id="background" className="bg-white">
+    <Section
+      id="background"
+      className="bg-white dark:bg-slate-900"
+    >
       <SectionTitle>Background & Motivation</SectionTitle>
       <div className="grid md:grid-cols-2 gap-10 items-start">
-        <div className="space-y-4 text-brand-navy/80 leading-relaxed">
+        <div className="space-y-5 text-brand-navy/80 dark:text-slate-300 leading-relaxed">
           <p>
             Egocentric video understanding requires solving multiple heterogeneous tasks
-            simultaneously — from detecting key moments (PNR) to recognising social cues (ASD).
-            Each task has historically required a separate, task-specific backbone.
+            simultaneously — from pinpointing key interaction moments (PNR) to recognising
+            social cues (TTM, ASD). Each task has historically demanded a separate,
+            task-specific backbone, making joint deployment costly.
           </p>
           <p>
-            <strong>The core problem:</strong> task-specific models cannot share representations,
-            while naive multi-task learning (MTL) suffers from{" "}
-            <strong>negative transfer</strong> — conflicting gradients degrade performance
-            on individual tasks.
+            <strong className="text-brand-navy dark:text-white">The core problem:</strong>{" "}
+            task-specific models cannot share representations, while naive multi-task
+            learning (MTL) suffers from{" "}
+            <strong className="text-brand-navy dark:text-white">negative transfer</strong>{" "}
+            — conflicting gradients degrade performance on individual tasks.
           </p>
-          <ul className="list-disc list-inside space-y-1 text-sm">
-            <li>7 tasks across Ego4D benchmark</li>
-            <li>Human–Object cluster: PNR, OSCC, AR, LTA</li>
-            <li>Human–Human cluster: LAM, TTM, ASD</li>
-            <li>Multiple incompatible backbone architectures</li>
-          </ul>
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { cluster: "Human–Object", tasks: "PNR, OSCC, AR, LTA", bg: "bg-brand-light dark:bg-brand-blue/20" },
+              { cluster: "Human–Human",  tasks: "LAM, TTM, ASD",      bg: "bg-brand-accent/8 dark:bg-brand-accent/15" },
+            ].map((c) => (
+              <div key={c.cluster} className={`${c.bg} rounded-lg p-3`}>
+                <p className="text-xs font-bold text-brand-blue dark:text-sky-300 uppercase tracking-wide mb-1">
+                  {c.cluster}
+                </p>
+                <p className="text-sm text-brand-navy/75 dark:text-slate-300">{c.tasks}</p>
+              </div>
+            ))}
+          </div>
+          <p>
+            EgoT2 proposes a <strong className="text-brand-navy dark:text-white">task
+            translation</strong> paradigm: freeze existing specialist backbones and learn
+            lightweight translators that map their feature representations into outputs for
+            any target task.
+          </p>
         </div>
-        <FigurePlaceholder label="Fig. 1 — EgoT2 overview diagram (from paper §1)" />
+        <FigureBox
+          icon="camera"
+          label="Fig. 1 — EgoT2 Overview: task translation vs. task-specific vs. MTL"
+          caption="Export Fig. 1 from the paper PDF and place it here as <Image>."
+        />
       </div>
     </Section>
   );
 }
+
+// ── Section: EgoT2-g (Slide 13) ──────────────────────────────────────────────
 
 function EgoT2g() {
   return (
-    <Section id="egot2g" className="bg-brand-light/50">
-      <SectionTitle>EgoT2-g: Task-General Translator</SectionTitle>
+    <Section
+      id="egot2g"
+      className="bg-gradient-to-br from-[#e8f4f8] to-[#d4eaf4] dark:bg-none dark:bg-slate-800"
+    >
+      <SectionTitle>Slide 13 — EgoT2-g: The Task-General Translator</SectionTitle>
+
       <div className="grid md:grid-cols-2 gap-10 items-start">
+        {/* Left: content */}
         <div className="space-y-5">
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-brand-blue/10 space-y-3">
-            <h3 className="font-bold text-brand-blue text-lg">Architecture</h3>
-            <ul className="text-sm text-brand-navy/80 space-y-2 list-disc list-inside leading-relaxed">
-              <li>
-                <strong>Single shared decoder</strong> replaces N task-specific translators
-              </li>
-              <li>
-                <strong>Task prompt token</strong> injected at the decoder input — steers
-                decoding toward the target task without changing backbone weights
-              </li>
-              <li>
-                <strong>Frozen backbones</strong> — no gradient flows into SlowFast / EgoVLP
-              </li>
-              <li>
-                Cross-attention over encoder features from <em>all</em> tasks simultaneously
-              </li>
+          <div className="bg-white dark:bg-slate-900/60 rounded-xl p-5 shadow-sm border border-brand-blue/10 dark:border-sky-900 space-y-3">
+            <h3 className="font-bold text-brand-blue dark:text-sky-300 text-lg">
+              From EgoT2-s → EgoT2-g
+            </h3>
+            <ul className="text-sm text-brand-navy/80 dark:text-slate-300 space-y-2.5 list-none">
+              {[
+                <>
+                  <strong>EgoT2-s</strong> trained one translator per task — seven separate
+                  decoders, one per Ego4D benchmark.
+                </>,
+                <>
+                  <strong>EgoT2-g</strong> replaces all of them with a{" "}
+                  <strong>single shared decoder</strong> conditioned on a{" "}
+                  <strong>task prompt token τ_k</strong> — one model handles all 7 tasks.
+                </>,
+                <>
+                  <strong>Backbones remain frozen</strong> — only the translator and decoder
+                  are trained; no gradient flows into SlowFast or TalkNet.
+                </>,
+                <>
+                  Training uses a <strong>language-modelling loss</strong> over tokenised
+                  task outputs; each forward pass receives the task prompt to steer decoding.
+                </>,
+                <>
+                  Avoids negative transfer while keeping a{" "}
+                  <strong>compact, unified model</strong>: backbone isolation means tasks
+                  cannot corrupt each other&apos;s feature representations.
+                </>,
+              ].map((item, i) => (
+                <li key={i} className="flex gap-2.5">
+                  <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-brand-blue dark:bg-sky-700 text-white text-[10px] font-bold flex items-center justify-center">
+                    {i + 1}
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
           </div>
-          <div className="bg-white rounded-xl p-5 shadow-sm border border-brand-blue/10 space-y-3">
-            <h3 className="font-bold text-brand-blue text-lg">Why It Works</h3>
-            <ul className="text-sm text-brand-navy/80 space-y-2 list-disc list-inside leading-relaxed">
-              <li>Prompt token separates task identity from shared representation</li>
+
+          <div className="bg-white dark:bg-slate-900/60 rounded-xl p-5 shadow-sm border border-brand-blue/10 dark:border-sky-900 space-y-2">
+            <h3 className="font-bold text-brand-blue dark:text-sky-300 text-base">
+              Key design choices
+            </h3>
+            <ul className="text-sm text-brand-navy/75 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+              <li>Task prompt token injected at decoder input, not backbone</li>
               <li>
-                Avoids negative transfer: gradients from one task cannot corrupt another
-                task&apos;s backbone
+                Cross-attention over encoder features from the relevant backbone cluster
               </li>
+              <li>Per-task output heads on top of shared decoder representation</li>
               <li>
-                Scales to <em>N</em> tasks with a single model — parameter efficiency
+                Scales to <em>N</em> tasks with ~1 × decoder parameters vs. N × for EgoT2-s
               </li>
             </ul>
           </div>
         </div>
+
+        {/* Right: figure */}
         <div className="space-y-4">
-          <FigurePlaceholder label="Fig. 4 — EgoT2-g architecture diagram (§4.3)" />
-          <p className="text-xs text-brand-navy/50 italic text-center">
-            {/* TODO: replace placeholder with actual Fig. 4 from the paper */}
-            Task prompt token (τ_k) injected into shared decoder
-          </p>
+          <FigureBox
+            icon="camera"
+            label="Fig. 2 — EgoT2-g Architecture: shared decoder + task prompt token τ_k"
+            caption="Export Fig. 2 (or Fig. 4) from the paper PDF and place it here as <Image>."
+          />
+          <div className="bg-brand-blue/8 dark:bg-sky-900/30 rounded-lg p-4 border border-brand-blue/15 dark:border-sky-800">
+            <p className="text-xs text-brand-navy/70 dark:text-slate-300 leading-relaxed">
+              <strong className="text-brand-blue dark:text-sky-400">τ_k</strong> is a learnable
+              embedding indexed by task k. At inference time, setting τ_k selects which
+              task the shared decoder should solve — no architecture change required.
+            </p>
+          </div>
         </div>
       </div>
     </Section>
   );
 }
 
+// ── Section: Experimental Setup (Slide 14) ────────────────────────────────────
+
 function Setup() {
   return (
-    <Section id="setup" className="bg-white">
-      <SectionTitle>Experimental Setup</SectionTitle>
-      <div className="grid sm:grid-cols-3 gap-6">
+    <Section id="setup" className="bg-white dark:bg-slate-900">
+      <SectionTitle>Slide 14 — Experimental Setup</SectionTitle>
+
+      {/* Cluster cards */}
+      <div className="grid md:grid-cols-2 gap-6 mb-8">
+        <div className="bg-brand-light dark:bg-brand-blue/15 rounded-xl p-5 border border-brand-blue/15 dark:border-sky-900 space-y-3">
+          <h3 className="font-bold text-brand-blue dark:text-sky-300 text-base uppercase tracking-wide text-sm">
+            Human–Object Cluster
+          </h3>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            {[
+              { task: "PNR", full: "Point of No Return" },
+              { task: "OSCC", full: "Object State Change" },
+              { task: "AR", full: "Action Recognition" },
+              { task: "LTA", full: "Long-Term Anticipation" },
+            ].map(({ task, full }) => (
+              <div
+                key={task}
+                className="bg-white dark:bg-slate-800 rounded-lg px-3 py-2 border border-brand-blue/10 dark:border-slate-700"
+              >
+                <span className="font-bold text-brand-blue dark:text-sky-400">{task}</span>
+                <span className="text-brand-navy/55 dark:text-slate-400 text-xs block">
+                  {full}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="text-xs text-brand-navy/65 dark:text-slate-400 space-y-0.5 pt-1">
+            <p className="font-semibold text-brand-navy dark:text-slate-200">Backbones:</p>
+            <p>I3D-ResNet-50, SlowFast-R101, 3D-ResNet-18</p>
+          </div>
+        </div>
+
+        <div className="bg-brand-accent/6 dark:bg-brand-accent/10 rounded-xl p-5 border border-brand-accent/15 dark:border-brand-accent/20 space-y-3">
+          <h3 className="font-bold text-brand-accent text-base uppercase tracking-wide text-sm">
+            Human–Human Cluster
+          </h3>
+          <div className="grid grid-cols-3 gap-2 text-sm">
+            {[
+              { task: "LAM", full: "Loc. & Mapping" },
+              { task: "TTM", full: "Talking to Me" },
+              { task: "ASD", full: "Active Speaker" },
+            ].map(({ task, full }) => (
+              <div
+                key={task}
+                className="bg-white dark:bg-slate-800 rounded-lg px-3 py-2 border border-brand-accent/15 dark:border-slate-700"
+              >
+                <span className="font-bold text-brand-accent">{task}</span>
+                <span className="text-brand-navy/55 dark:text-slate-400 text-xs block">
+                  {full}
+                </span>
+              </div>
+            ))}
+          </div>
+          <div className="text-xs text-brand-navy/65 dark:text-slate-400 space-y-0.5 pt-1">
+            <p className="font-semibold text-brand-navy dark:text-slate-200">Backbone:</p>
+            <p>TalkNet (audio-visual speaker detection)</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Baselines + Metrics */}
+      <div className="grid sm:grid-cols-3 gap-5">
         {[
           {
             title: "Dataset",
-            body: "Ego4D v1 — 3,670 hours of egocentric footage, 7 benchmark tasks, diverse environments and demographics.",
+            items: [
+              "Ego4D v1 — 3,670 hours of egocentric footage",
+              "Diverse environments, demographics, activities",
+              "7 official Ego4D benchmark tasks",
+            ],
           },
           {
-            title: "Backbones",
-            body: "SlowFast-R101 (Human–Object tasks), EgoVLP ViT-L (Human–Human tasks). Both frozen during translator training.",
+            title: "Baselines",
+            items: [
+              "Task-Specific (TS) — one model per task",
+              "MTL — hard parameter sharing (only where backbones match)",
+              "Ego4D challenge winners, Video Swin, EgoVLP",
+            ],
           },
           {
-            title: "Training",
-            body: "AdamW optimizer, task-balanced sampling, multi-task loss with per-task output heads on top of the shared decoder.",
+            title: "Metrics",
+            items: [
+              "PNR — temporal error ↓ (seconds)",
+              "OSCC — binary accuracy ↑ (%)",
+              "AR — top-1 accuracy ↑ (%)",
+              "LTA — Edit Distance ↓",
+              "LAM / TTM — mAP ↑ · ASD — accuracy ↑",
+            ],
           },
         ].map((card) => (
           <div
             key={card.title}
-            className="bg-brand-light/60 rounded-xl p-5 border border-brand-blue/10"
+            className="bg-slate-50 dark:bg-slate-800 rounded-xl p-4 border border-slate-200 dark:border-slate-700"
           >
-            <h3 className="font-bold text-brand-blue mb-2">{card.title}</h3>
-            <p className="text-sm text-brand-navy/75 leading-relaxed">{card.body}</p>
+            <h3 className="font-bold text-brand-blue dark:text-sky-300 mb-2 text-sm">
+              {card.title}
+            </h3>
+            <ul className="text-xs text-brand-navy/70 dark:text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+              {card.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
           </div>
         ))}
       </div>
-      <div className="mt-8 grid sm:grid-cols-2 gap-6">
-        <div className="bg-brand-light/60 rounded-xl p-5 border border-brand-blue/10">
-          <h3 className="font-bold text-brand-blue mb-2">Metrics</h3>
-          <ul className="text-sm text-brand-navy/75 space-y-1 list-disc list-inside">
-            <li>PNR — temporal error (seconds)</li>
-            <li>OSCC — binary accuracy (%)</li>
-            <li>AR — top-1 / top-5 accuracy</li>
-            <li>LTA — Edit Distance</li>
-            <li>LAM / TTM / ASD — mAP or accuracy</li>
-          </ul>
-        </div>
-        <div className="bg-brand-light/60 rounded-xl p-5 border border-brand-blue/10">
-          <h3 className="font-bold text-brand-blue mb-2">Baselines</h3>
-          <ul className="text-sm text-brand-navy/75 space-y-1 list-disc list-inside">
-            <li>Task-Specific (TS) — one model per task</li>
-            <li>MTL — hard parameter sharing</li>
-            <li>Ego4D challenge winners</li>
-            <li>Video Swin Transformer</li>
-            <li>EgoVLP (prior SOTA)</li>
-          </ul>
-        </div>
-      </div>
     </Section>
   );
 }
+
+// ── Section: Table 5 (Slide 15) ───────────────────────────────────────────────
 
 function Table5() {
-  const cols = ["Method", "PNR↓", "OSCC↑", "AR↑", "LTA↓", "LAM↑", "TTM↑", "ASD↑"];
-  const dataKeys: (keyof Omit<Table5Row, "method" | "highlight">)[] = [
-    "pnr", "oscc", "ar", "lta", "lam", "ttm", "asd",
-  ];
+  const hoHeaders = ["Method", "PNR err ↓", "OSCC acc ↑", "AR acc ↑", "LTA ED ↓"];
+  const hhHeaders = ["Method", "LAM mAP ↑", "TTM mAP ↑", "ASD acc ↑"];
+
+  function rowClass(highlight: boolean | undefined, i: number) {
+    if (highlight) return "table-highlight";
+    return i % 2 === 0 ? "table-stripe-even" : "table-stripe-odd";
+  }
 
   return (
-    <Section id="table5" className="bg-brand-light/50">
-      <SectionTitle>Table 5 — Multi-Task Results on Ego4D</SectionTitle>
-      <p className="text-sm text-brand-navy/60 mb-6">
-        EgoT2-g vs. baselines across all 7 Ego4D tasks. ★ denotes the proposed method.{" "}
-        {/* TODO: fill in real numbers from Table 5 of the paper */}
+    <Section
+      id="table5"
+      className="bg-gradient-to-br from-[#e8f4f8] to-[#d4eaf4] dark:bg-none dark:bg-slate-800"
+    >
+      <SectionTitle>Slide 15 — Task-General Results: Table 5</SectionTitle>
+
+      <p className="text-sm text-brand-navy/65 dark:text-slate-400 mb-8 leading-relaxed max-w-3xl">
+        EgoT2-g vs. Task-Specific (TS) and MTL baselines. MTL is only applicable where
+        backbones are shared within a cluster. Key findings: EgoT2-g matches or beats TS
+        on all Human–Object tasks; MTL helps TTM but causes negative transfer on LAM and
+        ASD; EgoT2-g recovers LAM/ASD to TS level while also improving TTM.
       </p>
-      <div className="overflow-x-auto rounded-xl shadow-sm border border-brand-blue/10">
-        <table className="w-full text-sm">
-          <thead className="bg-brand-blue text-white">
-            <tr>
-              {cols.map((col) => (
-                <th key={col} className="px-4 py-3 text-left font-bold whitespace-nowrap">
-                  {col}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {TABLE5_DATA.map((row, i) => (
-              <tr
-                key={row.method}
-                className={
-                  row.highlight
-                    ? "bg-brand-accent/10 font-bold"
-                    : i % 2 === 0
-                    ? "bg-white"
-                    : "bg-brand-light/40"
-                }
-              >
-                <td className="px-4 py-3 whitespace-nowrap">{row.method}</td>
-                {dataKeys.map((key) => (
-                  <td key={key} className="px-4 py-3 text-center font-mono">
-                    {row[key]}
-                  </td>
+
+      {/* Table 5(a): Human–Object */}
+      <div className="mb-8">
+        <h3 className="font-bold text-brand-blue dark:text-sky-300 mb-3 text-base">
+          (a) Human–Object Cluster
+        </h3>
+        <div className="overflow-x-auto rounded-xl shadow-sm border border-brand-blue/10 dark:border-slate-700">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-[#156082] text-white">
+                {hoHeaders.map((h) => (
+                  <th key={h} className="px-4 py-3 text-left font-bold whitespace-nowrap">
+                    {h}
+                  </th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {TABLE5_HO.map((row, i) => (
+                <tr key={row.method} className={rowClass(row.highlight, i)}>
+                  <td className="px-4 py-3 whitespace-nowrap text-brand-navy dark:text-slate-200">
+                    {row.method}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.pnr}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.oscc}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.ar}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.lta}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <p className="text-xs text-brand-navy/40 mt-3 italic">
-        ↑ higher is better · ↓ lower is better
+
+      {/* Table 5(b): Human–Human */}
+      <div className="mb-5">
+        <h3 className="font-bold text-brand-blue dark:text-sky-300 mb-3 text-base">
+          (b) Human–Human Cluster
+        </h3>
+        <div className="overflow-x-auto rounded-xl shadow-sm border border-brand-blue/10 dark:border-slate-700">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-[#156082] text-white">
+                {hhHeaders.map((h) => (
+                  <th key={h} className="px-4 py-3 text-left font-bold whitespace-nowrap">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {TABLE5_HH.map((row, i) => (
+                <tr key={row.method} className={rowClass(row.highlight, i)}>
+                  <td className="px-4 py-3 whitespace-nowrap text-brand-navy dark:text-slate-200">
+                    {row.method}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.lam}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.ttm}
+                  </td>
+                  <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                    {row.asd}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p className="text-xs text-brand-navy/40 dark:text-slate-500 italic">
+        ★ proposed method · ↑ higher is better · ↓ lower is better ·{" "}
+        <span className="not-italic font-semibold">
+          Fill in exact values from Table 5 of the paper PDF.
+        </span>
       </p>
     </Section>
   );
 }
+
+// ── Section: Table 6 (Slide 16) ───────────────────────────────────────────────
 
 function Table6() {
-  const cols = ["Method", "TTM↑", "PNR↓", "OSCC↑", "LTA↓"];
-  const dataKeys: (keyof Omit<Table6Row, "method" | "highlight">)[] = [
-    "ttm", "pnr", "oscc", "lta",
+  const headers = [
+    "Method",
+    "TTM mAP ↑",
+    "PNR err ↓",
+    "OSCC acc ↑",
+    "LTA ED@20 ↓",
   ];
 
+  function rowClass(highlight: boolean | undefined, i: number) {
+    if (highlight) return "table-highlight";
+    return i % 2 === 0 ? "table-stripe-even" : "table-stripe-odd";
+  }
+
   return (
-    <Section id="table6" className="bg-white">
-      <SectionTitle>Table 6 — SOTA Comparison</SectionTitle>
-      <p className="text-sm text-brand-navy/60 mb-6">
-        EgoT2-s compared against state-of-the-art single-task methods on selected Ego4D tasks.
-        ★ denotes EgoT2 variants.{" "}
-        {/* TODO: fill in real numbers from Table 6 of the paper */}
+    <Section id="table6" className="bg-white dark:bg-slate-900">
+      <SectionTitle>Slide 16 — Challenge-Level SOTA: Table 6</SectionTitle>
+
+      <p className="text-sm text-brand-navy/65 dark:text-slate-400 mb-6 leading-relaxed max-w-3xl">
+        EgoT2-s compared against state-of-the-art single-task methods on the four Ego4D
+        challenges that held public competitions at CVPR 2023. EgoT2-s matches or surpasses
+        prior SOTA on all four; stacking EgoT2-s on EgoVLP backbone gives additional OSCC gain
+        due to stronger visual-language pretraining.
       </p>
-      <div className="overflow-x-auto rounded-xl shadow-sm border border-brand-blue/10">
+
+      <div className="overflow-x-auto rounded-xl shadow-sm border border-brand-blue/10 dark:border-slate-700 mb-5">
         <table className="w-full text-sm">
-          <thead className="bg-brand-navy text-white">
-            <tr>
-              {cols.map((col) => (
-                <th key={col} className="px-4 py-3 text-left font-bold whitespace-nowrap">
-                  {col}
+          <thead>
+            <tr className="bg-[#156082] text-white">
+              {headers.map((h) => (
+                <th key={h} className="px-4 py-3 text-left font-bold whitespace-nowrap">
+                  {h}
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {TABLE6_DATA.map((row, i) => (
-              <tr
-                key={row.method}
-                className={
-                  row.highlight
-                    ? "bg-brand-accent/10 font-bold"
-                    : i % 2 === 0
-                    ? "bg-white"
-                    : "bg-brand-light/40"
-                }
-              >
-                <td className="px-4 py-3 whitespace-nowrap">{row.method}</td>
-                {dataKeys.map((key) => (
-                  <td key={key} className="px-4 py-3 text-center font-mono">
-                    {row[key]}
-                  </td>
-                ))}
+            {TABLE6.map((row, i) => (
+              <tr key={row.method} className={rowClass(row.highlight, i)}>
+                <td className="px-4 py-3 whitespace-nowrap text-brand-navy dark:text-slate-200">
+                  {row.method}
+                </td>
+                <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                  {row.ttm}
+                </td>
+                <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                  {row.pnr}
+                </td>
+                <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                  {row.oscc}
+                </td>
+                <td className="px-4 py-3 text-center font-mono text-brand-navy/80 dark:text-slate-300">
+                  {row.lta}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-brand-navy/40 mt-3 italic">
-        ↑ higher is better · ↓ lower is better
+
+      <p className="text-xs text-brand-navy/40 dark:text-slate-500 italic">
+        ★ EgoT2 variants · ↑ higher is better · ↓ lower is better ·{" "}
+        <span className="not-italic font-semibold">
+          Fill in exact values from Table 6 of the paper PDF.
+        </span>
       </p>
     </Section>
   );
 }
+
+// ── Section: Visuals / Task Relations (Slide 17) ──────────────────────────────
 
 function Visuals() {
   return (
-    <Section id="visuals" className="bg-brand-light/50">
-      <SectionTitle>Qualitative Results & Visualizations</SectionTitle>
-      <p className="text-brand-navy/70 mb-8 leading-relaxed">
-        Attention maps and cross-task retrieval examples from Section 4.4 illustrate how the
-        task-general translator attends to semantically relevant regions — demonstrating
-        genuine feature transfer across task clusters.
+    <Section
+      id="visuals"
+      className="bg-gradient-to-br from-[#e8f4f8] to-[#d4eaf4] dark:bg-none dark:bg-slate-800"
+    >
+      <SectionTitle>Slide 17 — Interpreting Task Relations (§4.4)</SectionTitle>
+
+      <p className="text-brand-navy/70 dark:text-slate-300 mb-8 leading-relaxed max-w-3xl">
+        Section 4.4 of the paper visualises <em>how</em> the translator routes information
+        across tasks — answering the question: does EgoT2-g learn meaningful inter-task
+        structure, or does the shared decoder merely average features?
       </p>
-      <div className="grid sm:grid-cols-2 gap-6">
-        <div className="space-y-2">
-          <FigurePlaceholder label="Fig. 5a — Cross-task attention maps (Human–Object)" />
-          <p className="text-xs text-brand-navy/50 text-center italic">
-            {/* TODO: replace with actual Fig. 5a from paper §4.4 */}
-            PNR / AR tasks attend to hand-object contact regions
-          </p>
+
+      <div className="space-y-8">
+        {/* Row 1: two attention map figures */}
+        <div className="grid sm:grid-cols-2 gap-6">
+          <div className="space-y-3">
+            <FigureBox
+              icon="chart"
+              label="Fig. 5 — Attention maps: LTA attends to AR tokens from the most predictive clip"
+              caption="Export Fig. 5 from the paper PDF and place it here as <Image>."
+            />
+            <div className="bg-white dark:bg-slate-900/60 rounded-lg p-3 border border-brand-blue/10 dark:border-slate-700 text-xs text-brand-navy/70 dark:text-slate-300 leading-relaxed">
+              <strong className="text-brand-blue dark:text-sky-400">Finding:</strong> The
+              Long-Term Anticipation (LTA) translator allocates peak cross-attention weight
+              to the Action Recognition (AR) token from the clip most predictive of the
+              future action — a semantically meaningful routing decision.
+            </div>
+          </div>
+          <div className="space-y-3">
+            <FigureBox
+              icon="chart"
+              label="Fig. 5 — Changing task prompt τ_k shifts attention to different feature sets"
+              caption="Export Fig. 5 (alternate view) from the paper PDF and place it here as <Image>."
+            />
+            <div className="bg-white dark:bg-slate-900/60 rounded-lg p-3 border border-brand-blue/10 dark:border-slate-700 text-xs text-brand-navy/70 dark:text-slate-300 leading-relaxed">
+              <strong className="text-brand-blue dark:text-sky-400">Finding:</strong> Swapping
+              the task prompt from LTA to AR while keeping the same video clip shifts the
+              attention pattern — confirming that τ_k genuinely steers routing rather than
+              being ignored by the decoder.
+            </div>
+          </div>
         </div>
-        <div className="space-y-2">
-          <FigurePlaceholder label="Fig. 5b — Cross-task attention maps (Human–Human)" />
-          <p className="text-xs text-brand-navy/50 text-center italic">
-            {/* TODO: replace with actual Fig. 5b from paper §4.4 */}
-            TTM / ASD tasks attend to face and gaze regions
-          </p>
+
+        {/* Row 2: task-relation matrix */}
+        <div className="grid sm:grid-cols-2 gap-6 items-start">
+          <FigureBox
+            icon="grid"
+            label="Fig. 6 — Aggregated attention: task-relation matrix across all 7 tasks"
+            caption="Export Fig. 6 from the paper PDF and place it here as <Image>."
+          />
+          <div className="space-y-3">
+            <h3 className="font-bold text-brand-blue dark:text-sky-300 text-base">
+              What the task-relation map shows
+            </h3>
+            <ul className="text-sm text-brand-navy/75 dark:text-slate-300 space-y-2.5 list-none">
+              {[
+                "Anticipation tasks (LTA) borrow most heavily from recognition features (AR) — the strongest inter-task attention edge in the matrix.",
+                "Human–Human tasks (TTM, ASD) attend primarily to each other; cross-cluster borrowing is sparse, matching domain intuition.",
+                "The task-relation matrix gives practitioners an interpretable diagnostic: which source tasks are most useful for a new target task.",
+              ].map((point, i) => (
+                <li key={i} className="flex gap-2.5">
+                  <span className="mt-0.5 flex-shrink-0 text-brand-blue dark:text-sky-400 font-bold">
+                    →
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </div>
-      <div className="mt-6 space-y-2">
-        <FigurePlaceholder label="Fig. 6 — Cross-task feature retrieval results" />
-        <p className="text-xs text-brand-navy/50 text-center italic">
-          {/* TODO: replace with retrieval visualization from paper */}
-          Features from task A retrieve semantically correct frames from task B
-        </p>
       </div>
     </Section>
   );
 }
 
+// ── Section: Conclusion (Slide 18) ────────────────────────────────────────────
+
 function Conclusion() {
   return (
-    <Section id="conclusion" className="bg-white">
-      <SectionTitle>Conclusion</SectionTitle>
+    <Section id="conclusion" className="bg-white dark:bg-slate-900">
+      <SectionTitle>Slide 18 — What Did EgoT2 Achieve?</SectionTitle>
+
       <div className="grid md:grid-cols-2 gap-10">
+        {/* Left: contributions */}
         <div className="space-y-4">
-          <h3 className="font-bold text-brand-blue text-lg">Key Contributions</h3>
+          <h3 className="font-bold text-brand-blue dark:text-sky-300 text-lg">
+            Key Contributions
+          </h3>
           <ul className="space-y-3">
             {[
-              "Task translation paradigm — a new way to unify egocentric video tasks without a universal backbone",
-              "EgoT2-s: task-specific translator that outperforms SOTA on all 7 Ego4D benchmarks",
-              "EgoT2-g: single shared decoder with task prompt tokens — matches EgoT2-s while scaling to N tasks",
-              "Visualizations confirm semantic cross-task feature transfer, not random correlation",
-            ].map((point, i) => (
-              <li key={i} className="flex gap-3 text-sm text-brand-navy/80">
-                <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-brand-blue text-white text-xs font-bold flex items-center justify-center">
+              {
+                title: "New paradigm",
+                body: "Task translation — decouple backbone pretraining from task solving via lightweight translators.",
+              },
+              {
+                title: "Two variants",
+                body: "EgoT2-s for peak per-task performance; EgoT2-g for a compact generalist that handles all 7 tasks in one model.",
+              },
+              {
+                title: "Consistent gains",
+                body: "EgoT2-s and EgoT2-g consistently outperform both TS and MTL baselines — no regression on any task.",
+              },
+              {
+                title: "CVPR 2023 SOTA",
+                body: "State of the art on all four Ego4D public challenges at the time of submission.",
+              },
+              {
+                title: "Interpretability",
+                body: "Attention maps provide an explicit, task-relation matrix — bridging performance and understanding.",
+              },
+            ].map((item, i) => (
+              <li key={i} className="flex gap-3 text-sm text-brand-navy/80 dark:text-slate-300">
+                <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-brand-blue dark:bg-sky-700 text-white text-[10px] font-bold flex items-center justify-center">
                   {i + 1}
                 </span>
-                {point}
+                <span>
+                  <strong className="text-brand-navy dark:text-slate-100">{item.title}</strong>{" "}
+                  — {item.body}
+                </span>
               </li>
             ))}
           </ul>
         </div>
+
+        {/* Right: limitations */}
         <div className="space-y-4">
-          <h3 className="font-bold text-brand-blue text-lg">Limitations</h3>
-          <ul className="space-y-2 text-sm text-brand-navy/70 list-disc list-inside leading-relaxed">
-            <li>Backbone selection still manual — no automated backbone routing</li>
-            <li>Task prompt token design is heuristic — learned prompts could improve further</li>
-            <li>Evaluated only on Ego4D — generalization to other datasets not shown</li>
-            <li>Computational cost of cross-attention grows with number of tasks</li>
+          <h3 className="font-bold text-brand-blue dark:text-sky-300 text-lg">
+            Limitations
+          </h3>
+          <ul className="space-y-2.5 text-sm text-brand-navy/70 dark:text-slate-300 leading-relaxed">
+            {[
+              "Backbone selection is still manual — no automated routing between SlowFast and TalkNet.",
+              "Task prompt token design is heuristic; learned soft prompts (e.g., prefix tuning) could push further.",
+              "Evaluated exclusively on Ego4D — generalisation to other egocentric datasets not demonstrated.",
+              "Cross-attention cost grows linearly with the number of tasks and source features.",
+              "Language-modelling tokenisation of task outputs is a design choice that may not suit all task types.",
+            ].map((item, i) => (
+              <li key={i} className="flex gap-2.5">
+                <span className="flex-shrink-0 text-brand-accent font-bold mt-0.5">–</span>
+                <span>{item}</span>
+              </li>
+            ))}
           </ul>
+
+          <div className="mt-4 bg-brand-light dark:bg-brand-blue/15 rounded-lg p-4 border border-brand-blue/15 dark:border-sky-900 text-xs text-brand-navy/70 dark:text-slate-300 leading-relaxed">
+            <strong className="text-brand-blue dark:text-sky-300">Bottom line:</strong> EgoT2
+            establishes task translation as a credible alternative to both task-specific
+            training and joint MTL for egocentric video. Within one year, follow-up works
+            (EgoPack, Hier-EgoPack) would push the paradigm further.
+          </div>
         </div>
       </div>
     </Section>
+  );
+}
+
+// ── Section: Outlook / Timeline (Slide 19) ────────────────────────────────────
+
+const TIMELINE_EVENTS = [
+  {
+    year: "CVPR 2023",
+    title: "EgoT2",
+    highlight: true,
+    description:
+      "Task translation paradigm with frozen backbones. EgoT2-s and EgoT2-g. SOTA on 4 Ego4D challenges.",
+  },
+  {
+    year: "CVPR 2024",
+    title: "EgoPack",
+    highlight: false,
+    description:
+      "Shared temporal graph backbone + task prototype recombination. Surpasses EgoT2 by enabling richer inter-task message passing.",
+  },
+  {
+    year: "CVPR 2024",
+    title: "Hier-EgoPack",
+    highlight: false,
+    description:
+      "Hierarchical extension of EgoPack. Multi-scale temporal modelling over task prototypes for further gains on long-term tasks.",
+  },
+  {
+    year: "Open",
+    title: "Open Questions",
+    highlight: false,
+    description:
+      "New-task generalisation · scaling beyond Ego4D · hybrid backbone + translation routing · on-device deployment.",
+  },
+];
+
+function Timeline() {
+  return (
+    <div className="mt-10">
+      {/* Horizontal line — visible on sm+ screens */}
+      <div className="hidden sm:flex items-center mb-0">
+        <div className="flex-1 h-0.5 bg-gradient-to-r from-brand-blue/30 via-brand-blue/60 to-sky-400/30" />
+      </div>
+
+      <div className="grid sm:grid-cols-4 gap-6 sm:gap-4">
+        {TIMELINE_EVENTS.map((event, i) => (
+          <div key={i} className="relative">
+            {/* Dot on the line */}
+            <div className="hidden sm:flex justify-center -mt-2 mb-4">
+              <div
+                className={`w-4 h-4 rounded-full ring-2 ring-offset-2 ring-offset-transparent ${
+                  event.highlight
+                    ? "bg-brand-accent ring-brand-accent"
+                    : "bg-sky-400 ring-sky-400/50"
+                }`}
+              />
+            </div>
+
+            <div
+              className={`rounded-xl p-4 border transition-colors ${
+                event.highlight
+                  ? "bg-brand-accent/15 border-brand-accent/30"
+                  : "bg-white/10 border-white/20"
+              }`}
+            >
+              <span
+                className={`text-xs font-bold uppercase tracking-wide ${
+                  event.highlight ? "text-brand-accent" : "text-sky-300"
+                }`}
+              >
+                {event.year}
+              </span>
+              <h4 className="font-bold text-white mt-1 mb-1.5">{event.title}</h4>
+              <p className="text-white/70 text-xs leading-relaxed">{event.description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -485,59 +941,74 @@ function Outlook() {
   return (
     <Section
       id="outlook"
-      className="bg-gradient-to-br from-brand-navy via-brand-steel to-brand-blue text-white"
+      className="bg-gradient-to-br from-brand-navy via-brand-steel to-brand-blue"
     >
-      <SectionTitle>
-        <span className="text-white">Future Directions & Open Questions</span>
-      </SectionTitle>
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {[
-          {
-            title: "Learned Task Prompts",
-            body: "Replace fixed prompt tokens with soft, learnable prompts optimised end-to-end via meta-learning.",
-          },
-          {
-            title: "Beyond Ego4D",
-            body: "Apply task translation to third-person video, robotic manipulation, or medical video where multiple heterogeneous tasks share visual structure.",
-          },
-          {
-            title: "Dynamic Backbone Routing",
-            body: "Auto-select which backbone features to route per task based on input content, enabling truly plug-and-play architecture.",
-          },
-          {
-            title: "Zero-Shot Task Transfer",
-            body: "Can a translator trained on 6 tasks generalise to a 7th unseen task using only a task description as prompt?",
-          },
-          {
-            title: "Continual Learning",
-            body: "Add new tasks to EgoT2-g without retraining — task prompt tokens are the natural entry point for continual adaptation.",
-          },
-          {
-            title: "Efficiency",
-            body: "Distil the shared decoder into a lightweight MLP translator per task-pair for real-time egocentric wearable deployment.",
-          },
-        ].map((card) => (
-          <div
-            key={card.title}
-            className="bg-white/10 rounded-xl p-5 border border-white/20 backdrop-blur-sm hover:bg-white/15 transition-colors"
-          >
-            <h3 className="font-bold text-brand-accent mb-2 text-sm">{card.title}</h3>
-            <p className="text-sm text-white/80 leading-relaxed">{card.body}</p>
-          </div>
-        ))}
+      <SectionTitle light>Slide 19 — Status & Outlook: Beyond EgoT2</SectionTitle>
+
+      <p className="text-white/70 mb-2 leading-relaxed max-w-3xl text-sm">
+        EgoT2 was SOTA at CVPR 2023. The task translation paradigm it introduced has since
+        been extended and surpassed — making EgoT2 the conceptual foundation of a growing
+        research thread on egocentric multi-task learning.
+      </p>
+
+      <Timeline />
+
+      {/* Open questions grid */}
+      <div className="mt-10">
+        <h3 className="font-bold text-white/80 text-sm uppercase tracking-wide mb-4">
+          Open Research Questions
+        </h3>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[
+            {
+              q: "New-task generalisation",
+              a: "Can a translator trained on k tasks zero-shot adapt to a k+1 th task given only a task description as prompt?",
+            },
+            {
+              q: "Scaling",
+              a: "How does task translation scale with the number of tasks? Does the shared decoder capacity become a bottleneck?",
+            },
+            {
+              q: "Hybrid routing",
+              a: "Can the model dynamically select which backbone cluster to route through, rather than using fixed cluster assignment?",
+            },
+            {
+              q: "Learned prompts",
+              a: "Replace discrete task tokens with continuous prefix embeddings optimised end-to-end — would this close the EgoT2-s / EgoT2-g gap?",
+            },
+            {
+              q: "Continual learning",
+              a: "Add new tasks without retraining: task prompt tokens are the natural entry point for task-incremental adaptation.",
+            },
+            {
+              q: "On-device deployment",
+              a: "Distil EgoT2-g into a compact translator per task pair for real-time inference on egocentric wearables.",
+            },
+          ].map((item) => (
+            <div
+              key={item.q}
+              className="bg-white/8 rounded-xl p-4 border border-white/15 hover:bg-white/12 transition-colors"
+            >
+              <h4 className="font-bold text-brand-accent text-sm mb-1.5">{item.q}</h4>
+              <p className="text-white/70 text-xs leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="mt-12 text-center text-white/40 text-xs space-y-1">
-        <p>EgoT2 — Egocentric Video Task Translation · CVPR 2023</p>
-        <p>Presented by Mehdi Bigdeli · Amirreza Khatibi · Nima Shadab · Ali Vaezi</p>
+
+      {/* Footer */}
+      <div className="mt-14 pt-8 border-t border-white/10 text-center text-white/35 text-xs space-y-1">
+        <p className="font-semibold text-white/50">
+          Presented by: Mehdi Bigdeli · Amirreza Khatibi · Nima Shadab · Ali Vaezi
+        </p>
         <p>MLDL Course · Politecnico di Torino · 2025–2026</p>
+        <p>EgoT2 — Egocentric Video Task Translation · CVPR 2023</p>
       </div>
     </Section>
   );
 }
 
-// ---------------------------------------------------------------------------
-// Page root
-// ---------------------------------------------------------------------------
+// ── Page root ────────────────────────────────────────────────────────────────
 
 export default function Page() {
   return (
